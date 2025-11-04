@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  auth-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: bookhub_auth
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+
+  auth:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "4000:4000"
+    depends_on:
+      - auth-db
+    restart: unless-stopped
+
+volumes:
+  auth_data:
